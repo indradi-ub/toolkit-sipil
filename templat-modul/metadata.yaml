@@ -1,0 +1,12 @@
+id: nama-modul-huruf-kecil
+judul: Judul lengkap modul
+bidang: Struktur        # Struktur | Geoteknik | Keairan | Transportasi | Lainnya
+acuan:
+  - SNI xxxx:yyyy Pasal ...
+penyusun:
+  - Nama (NIM)
+kelas: Reguler          # Reguler | IUP
+angkatan: 2027/2028 Ganjil
+status_verifikasi: belum
+riwayat:
+  - 2027-12: versi awal

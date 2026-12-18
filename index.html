@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toolkit Teknik Sipil UB · Aplikasi Hitung Karya Mahasiswa</title>
+<meta name="description" content="Kumpulan aplikasi perhitungan teknik sipil buatan mahasiswa Algoritma Pemrograman Komputer, Teknik Sipil Universitas Brawijaya.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/plus-jakarta-sans@5.3.1/index.css">
+<style>
+:root{
+  --navy:#0E2A4D; --navy-2:#16386A; --navy-3:#1E4A86;
+  --kuning:#F6B90F; --kuning-2:#FFD54A;
+  --latar:#F1F4F9; --putih:#fff; --tinta:#13233A; --redup:#5D6B80; --garis:#E3E8F0;
+  --struktur:#2F6FD6; --geoteknik:#B7791F; --keairan:#0EA5B7; --transportasi:#7C4DDB;
+  --r:14px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--latar);color:var(--tinta);
+  font-family:"Plus Jakarta Sans Variable","Segoe UI",system-ui,sans-serif;font-size:15px;line-height:1.5}
+a{color:inherit}
+button{font:inherit}
+:focus-visible{outline:3px solid var(--kuning);outline-offset:2px}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===== Tata letak ===== */
+.app{display:grid;grid-template-columns:270px 1fr;min-height:100vh}
+aside{background:linear-gradient(180deg,var(--navy) 0%,#0B2240 100%);color:#DCE6F5;position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column}
+.merek{display:flex;gap:12px;align-items:center;padding:22px 20px;border-bottom:1px solid rgba(255,255,255,.08)}
+.logo{width:46px;height:46px;border-radius:12px;background:var(--kuning);display:grid;place-items:center;color:var(--navy)}
+.logo svg{width:26px;height:26px;stroke-width:2.2}
+.merek b{display:block;color:#fff;font-size:1.08rem;font-weight:800;letter-spacing:.01em}
+.merek small{color:#93A7C4;font-size:.78rem}
+.nav-judul{margin:22px 20px 8px;font-size:.72rem;font-weight:700;color:#7F95B5;letter-spacing:.09em}
+.nav a,.nav button{display:flex;align-items:center;gap:12px;width:100%;padding:11px 20px;border:0;background:none;color:#DCE6F5;text-decoration:none;cursor:pointer;text-align:left;font-size:.95rem;border-left:3px solid transparent}
+.nav a:hover,.nav button:hover{background:rgba(255,255,255,.06)}
+.nav .aktif{background:rgba(255,255,255,.10);border-left-color:var(--kuning);color:#fff;font-weight:650}
+.nav .titik{width:10px;height:10px;border-radius:50%;margin:0 4px}
+.nav .hit{margin-left:auto;background:rgba(255,255,255,.1);border-radius:999px;padding:0 9px;font-size:.78rem}
+.aside-kaki{margin-top:auto;padding:18px 20px;font-size:.78rem;color:#7F95B5;border-top:1px solid rgba(255,255,255,.08)}
+
+/* ===== Kepala halaman ===== */
+.atas{background:var(--putih);border-bottom:1px solid var(--garis);padding:18px 32px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.atas h1{margin:0;font-size:1.45rem;font-weight:800}
+.atas p{margin:2px 0 0;color:var(--redup);font-size:.9rem}
+.cari{margin-left:auto;position:relative;min-width:280px}
+.cari input{width:100%;padding:11px 14px 11px 40px;border:1.5px solid var(--garis);border-radius:10px;font:inherit;background:var(--latar)}
+.cari input:focus{border-color:var(--navy-3);background:#fff;outline:none}
+.cari svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--redup)}
+.isi{padding:26px 32px 48px;max-width:1400px}
+
+/* ===== Banner ===== */
+.banner{position:relative;overflow:hidden;background:linear-gradient(120deg,var(--navy) 0%,var(--navy-3) 100%);color:#fff;border-radius:var(--r);padding:26px 28px;display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;box-shadow:0 10px 30px -12px rgba(14,42,77,.55)}
+.banner::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.12;
+  background-image:linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px);background-size:28px 28px;
+  -webkit-mask-image:linear-gradient(90deg,transparent 35%,#000 100%);mask-image:linear-gradient(90deg,transparent 35%,#000 100%)}
+.banner h2{margin:0 0 6px;font-size:1.35rem;font-weight:800}
+.banner p{margin:0;max-width:62ch;color:#CFDDF2}
+.banner .tombol{position:relative;z-index:1}
+.tombol{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:10px;font-weight:700;text-decoration:none;border:0;cursor:pointer;white-space:nowrap}
+.t-kuning{background:var(--kuning);color:var(--navy)}
+.t-kuning:hover{background:var(--kuning-2)}
+.t-garis{background:#fff;color:var(--navy-3);border:1.5px solid #BFD0EA}
+.t-garis:hover{border-color:var(--navy-3)}
+
+/* ===== Statistik ===== */
+.stat{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin:22px 0 8px}
+.kotak{background:#fff;border-radius:var(--r);padding:16px 18px;border:1px solid var(--garis);display:flex;gap:14px;align-items:center;cursor:pointer;text-align:left;transition:transform .15s,box-shadow .15s}
+.kotak:hover{transform:translateY(-2px);box-shadow:0 8px 20px -10px rgba(19,35,58,.3)}
+.kotak[aria-pressed="true"]{outline:2.5px solid var(--warna,var(--navy));outline-offset:-1px}
+.kotak .ik{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--warna,var(--navy)) 14%,#fff);color:var(--warna,var(--navy))}
+.kotak .ik svg{width:22px;height:22px}
+.kotak b{display:block;font-size:1.5rem;font-weight:800;line-height:1.1}
+.kotak span{color:var(--redup);font-size:.85rem}
+
+/* ===== Bagian & kartu ===== */
+.bagian-kepala{display:flex;align-items:center;gap:10px;margin:28px 0 14px}
+.bagian-kepala h3{margin:0;font-size:1.12rem;font-weight:800}
+.bagian-kepala .jml{color:var(--redup);font-size:.88rem}
+.bagian-kepala .ik{color:var(--warna)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:18px}
+.kartu{background:#fff;border-radius:var(--r);border:1px solid var(--garis);border-top:4px solid var(--warna);padding:18px 18px 16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 2px 6px -2px rgba(19,35,58,.08);transition:transform .15s,box-shadow .15s}
+.kartu:hover{transform:translateY(-3px);box-shadow:0 14px 28px -14px rgba(19,35,58,.35)}
+.kartu-atas{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pil{display:inline-flex;align-items:center;gap:6px;font-size:.74rem;font-weight:700;padding:3px 10px;border-radius:999px}
+.pil-bidang{background:color-mix(in srgb,var(--warna) 13%,#fff);color:color-mix(in srgb,var(--warna) 80%,#000)}
+.pil-kelas{background:var(--navy);color:#fff;font-family:ui-monospace,Consolas,monospace;letter-spacing:.02em}
+.pil-iup{background:#5B21B6}
+.pil-toolkit{background:var(--kuning);color:var(--navy);margin-left:auto}
+.kartu h4{margin:2px 0 0;font-size:1.02rem;font-weight:750;line-height:1.35}
+.orang{display:flex;gap:8px;align-items:flex-start;color:var(--redup);font-size:.85rem;background:var(--latar);border-radius:10px;padding:9px 11px}
+.orang svg{width:16px;height:16px;margin-top:2px}
+.kartu .aksi{margin-top:auto;display:flex;gap:8px;padding-top:4px}
+.kartu .aksi .tombol{flex:1;justify-content:center;padding:10px 12px;font-size:.9rem}
+.kosong{background:#fff;border:1.5px dashed #C9D3E2;border-radius:var(--r);padding:28px;text-align:center;color:var(--redup)}
+
+/* ===== Info bawah ===== */
+.info{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:36px}
+.info div{background:#fff;border:1px solid var(--garis);border-radius:var(--r);padding:18px}
+.info h5{display:flex;gap:8px;align-items:center;margin:0 0 6px;font-size:.98rem;font-weight:800;color:var(--navy)}
+.info p{margin:0;color:var(--redup);font-size:.88rem}
+
+.menu-hp{display:none}
+@media (max-width:1100px){.stat{grid-template-columns:repeat(3,1fr)}.info{grid-template-columns:1fr}}
+@media (max-width:860px){
+  .app{grid-template-columns:1fr}
+  aside{position:static;height:auto}
+  aside .nav,aside .nav-judul,.aside-kaki{display:none}
+  aside.buka .nav,aside.buka .nav-judul{display:block}
+  .menu-hp{display:inline-flex;margin-left:auto;background:rgba(255,255,255,.1);color:#fff;border:0;border-radius:10px;padding:9px 12px;cursor:pointer}
+  .atas,.isi{padding-left:18px;padding-right:18px}
+  .cari{min-width:0;width:100%;margin-left:0}
+  .banner{grid-template-columns:1fr}
+  .stat{grid-template-columns:repeat(2,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-bridge" viewBox="0 0 24 24"><path d="M2 17h20M4 17V9M20 17V9M2 9h20M8 9v8M12 9v8M16 9v8"/></symbol>
+ <symbol id="i-beam" viewBox="0 0 24 24"><path d="M3 5h18M3 19h18M12 5v14M8 5v2M16 5v2M8 17v2M16 17v2"/></symbol>
+ <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="m2 13 10 5 10-5"/><path d="m2 17.5 10 5 10-5"/></symbol>
+ <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2.7S5 10 5 14.5a7 7 0 0 0 14 0C19 10 12 2.7 12 2.7z"/></symbol>
+ <symbol id="i-road" viewBox="0 0 24 24"><path d="M5 21 9 3M19 21 15 3M12 4v3M12 11v3M12 18v3"/></symbol>
+ <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></symbol>
+ <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></symbol>
+ <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3z"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M6.5 17A2.5 2.5 0 0 0 4 19.5 2.5 2.5 0 0 0 6.5 22H20v-5"/></symbol>
+ <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+ <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></symbol>
+</svg>
+
+<div class="app">
+ <aside id="samping">
+  <div class="merek">
+   <div class="logo"><svg class="i"><use href="#i-bridge"/></svg></div>
+   <div><b>TOOLKIT SIPIL</b><small>Teknik Sipil FT UB</small></div>
+   <button class="menu-hp" id="menuHp" aria-label="Buka menu"><svg class="i"><use href="#i-menu"/></svg></button>
+  </div>
+  <div class="nav-judul">KATALOG</div>
+  <nav class="nav" id="navBidang" aria-label="Saring bidang"></nav>
+  <div class="nav-judul">TENTANG</div>
+  <nav class="nav">
+   <a href="https://github.com/indradi-ub/toolkit-sipil/blob/main/PANDUAN-KONTRIBUTOR.md" target="_blank" rel="noopener"><svg class="i"><use href="#i-plus"/></svg>Tambah Modul</a>
+   <a href="https://github.com/indradi-ub/toolkit-sipil" target="_blank" rel="noopener"><svg class="i"><use href="#i-book"/></svg>Kode Sumber</a>
+  </nav>
+  <div class="aside-kaki">Mata kuliah Algoritma Pemrograman Komputer<br>Departemen Teknik Sipil, Universitas Brawijaya</div>
+ </aside>
+
+ <div>
+  <header class="atas">
+   <div><h1>Toolkit Teknik Sipil UB</h1><p>Aplikasi perhitungan teknik sipil karya mahasiswa, gratis dan terbuka</p></div>
+   <label class="cari"><svg class="i"><use href="#i-search"/></svg>
+    <input id="cari" type="search" placeholder="Cari judul, metode, atau penyusun…" aria-label="Cari aplikasi"></label>
+  </header>
+
+  <main class="isi">
+   <section class="banner">
+    <div><h2>Hitung lebih cepat, pahami lebih dalam.</h2>
+     <p>Pilih aplikasi menurut bidang: struktur, geoteknik, keairan, atau transportasi. Setiap aplikasi menampilkan langkah hitung dan acuannya, cocok untuk belajar dan memeriksa hitungan tugas.</p></div>
+    <a class="tombol t-kuning" href="#daftar"><svg class="i"><use href="#i-zap"/></svg>Jelajahi Aplikasi</a>
+   </section>
+
+   <div class="stat" id="stat"></div>
+   <div id="daftar"></div>
+
+   <section class="info">
+    <div><h5><svg class="i"><use href="#i-shield"/></svg>Batas penggunaan</h5><p>Alat bantu pendidikan. Hasilnya bukan pengganti pemeriksaan oleh perencana bersertifikat. Selalu cek acuan SNI yang berlaku.</p></div>
+    <div><h5><svg class="i"><use href="#i-plus"/></svg>Terus bertambah</h5><p>Setiap angkatan Alprokom menambah modul baru atau mengembangkan modul yang ada mengikuti templat dan panduan kontributor.</p></div>
+    <div><h5><svg class="i"><use href="#i-users"/></svg>Pengelola</h5><p>Dr. Eng. Ir. Indradi Wijatmiko, ST., M.Eng. (Prac.), IPU., ASEAN Eng., dosen pengampu Algoritma Pemrograman Komputer.</p></div>
+   </section>
+  </main>
+ </div>
+</div>
+
+<script>
+const BIDANG = {
+  Struktur:{warna:"var(--struktur)",ikon:"i-beam"},
+  Geoteknik:{warna:"var(--geoteknik)",ikon:"i-layers"},
+  Keairan:{warna:"var(--keairan)",ikon:"i-drop"},
+  Transportasi:{warna:"var(--transportasi)",ikon:"i-road"}
+};
+let data = [], aktif = null;
+const $ = s => document.querySelector(s);
+const ikon = id => `<svg class="i"><use href="#${id}"/></svg>`;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function pilih(b){ aktif = (aktif === b) ? null : b; gambar(); }
+
+function gambarNav(){
+  const n = b => data.filter(d => !b || d.bidang === b).length;
+  const item = [[null,"Semua Aplikasi","i-grid",null], ...Object.entries(BIDANG).map(([b,v]) => [b,b,null,v.warna])];
+  $("#navBidang").innerHTML = item.map(([b,label,ik,w]) =>
+    `<button data-b="${b ?? ""}" class="${aktif === b ? "aktif" : ""}">${ik ? ikon(ik) : `<span class="titik" style="background:${w}"></span>`}${label}<span class="hit">${n(b)}</span></button>`).join("");
+  $("#navBidang").querySelectorAll("button").forEach(x => x.onclick = () => { aktif = x.dataset.b || null; gambar(); });
+
+  const st = [[null,"Total aplikasi","i-grid","var(--navy-3)"], ...Object.entries(BIDANG).map(([b,v]) => [b,b,v.ikon,v.warna])];
+  $("#stat").innerHTML = st.map(([b,label,ik,w]) =>
+    `<button class="kotak" style="--warna:${w}" data-b="${b ?? ""}" aria-pressed="${aktif === b}"><div class="ik">${ikon(ik)}</div><div><b>${n(b)}</b><span>${label}</span></div></button>`).join("");
+  $("#stat").querySelectorAll("button").forEach(x => x.onclick = () => { aktif = x.dataset.b || null; gambar(); });
+}
+
+function kartu(d){
+  const v = BIDANG[d.bidang];
+  const kode = d.kelas === "IUP" ? `IUP-${String(d.kelompok).padStart(2,"0")}` : `REG-${String(d.kelompok).padStart(2,"0")}`;
+  const href = d.modul || d.tautan;
+  const luar = d.modul ? "" : `target="_blank" rel="noopener"`;
+  return `<article class="kartu" style="--warna:${v.warna}">
+    <div class="kartu-atas">
+      <span class="pil pil-bidang">${ikon(v.ikon).replace('class="i"','class="i" style="width:13px;height:13px"')}${d.bidang}</span>
+      <span class="pil pil-kelas ${d.kelas === "IUP" ? "pil-iup" : ""}">${kode}</span>
+      ${d.modul ? `<span class="pil pil-toolkit">${ikon("i-zap").replace('class="i"','class="i" style="width:12px;height:12px"')}Versi toolkit</span>` : ""}
+    </div>
+    <h4>${esc(d.judul)}</h4>
+    <div class="orang">${ikon("i-users")}<span>${esc(d.penyusun)}<br>${d.kelas === "IUP" ? "Kelas IUP" : "Kelas Reguler"}, ${esc(d.angkatan)}</span></div>
+    <div class="aksi"><a class="tombol t-kuning" href="${esc(href)}" ${luar}>${ikon("i-play")}Buka Aplikasi</a></div>
+  </article>`;
+}
+
+function gambar(){
+  gambarNav();
+  const q = $("#cari").value.trim().toLowerCase();
+  let html = "", total = 0;
+  for (const [b,v] of Object.entries(BIDANG)){
+    if (aktif && aktif !== b) continue;
+    const it = data.filter(d => d.bidang === b && (!q || (d.judul+" "+d.penyusun).toLowerCase().includes(q)))
+      .sort((x,y) => (y.modul?1:0)-(x.modul?1:0) || x.judul.localeCompare(y.judul,"id"));
+    if (!it.length) continue;
+    total += it.length;
+    html += `<div class="bagian-kepala" style="--warna:${v.warna}"><span class="ik">${ikon(v.ikon)}</span><h3>${b}</h3><span class="jml">${it.length} aplikasi</span></div>
+             <div class="grid">${it.map(kartu).join("")}</div>`;
+  }
+  $("#daftar").innerHTML = total ? html : `<div class="kosong" style="margin-top:24px">Tidak ada aplikasi yang cocok. Coba kata kunci lain atau pilih "Semua Aplikasi".</div>`;
+}
+
+$("#cari").addEventListener("input", gambar);
+$("#menuHp").onclick = () => $("#samping").classList.toggle("buka");
+fetch("katalog.json").then(r => r.json()).then(j => { data = j; gambar(); })
+  .catch(() => { $("#daftar").innerHTML = `<div class="kosong">Katalog tidak dapat dimuat. Muat ulang halaman ini.</div>`; });
+</script>
+</body>
+</html>
