@@ -1,0 +1,13 @@
+id: double-mass-curve-iup
+judul: Rainfall Data Correction Using the Double Mass Curve Method
+bidang: Keairan
+penyusun:
+  - Joseph Evanto
+  - Valena Moreira Pinto
+kelas: IUP
+kelompok: 4
+angkatan: 2026/2027 Ganjil
+dosen: Dr. Eng. Ir. Indradi Wijatmiko, ST., M.Eng. (Prac.), IPU., ASEAN Eng.
+status_verifikasi: belum
+riwayat:
+  - "2026-12: Tampilan web dibuat dari program Colab kelompok; perhitungan dipakai apa adanya. Hasil diuji sama dengan program asli."

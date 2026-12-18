@@ -63,7 +63,7 @@
   "penyusun": "Muhammad Fikri Amanullah, Naufal Fahreza Setiawan",
   "angkatan": "2026/2027 Ganjil",
   "tautan": "https://sites.google.com/student.ub.ac.id/analisislendutanbaloksederha/full-page-embed",
-  "modul": null
+  "modul": "modul/lendutan-balok/"
  },
  {
   "id": "reg-07",
@@ -217,7 +217,7 @@
   "penyusun": "Valid Fridavy Eldison, Muhammad Bintang Sula Safrula",
   "angkatan": "2026/2027 Ganjil",
   "tautan": "https://sites.google.com/view/aashtoclassification-iup/halaman-muka",
-  "modul": null
+  "modul": "modul/aashto-iup/"
  },
  {
   "id": "iup-02",
@@ -228,7 +228,7 @@
   "penyusun": "Kaisan Nouval Ali, Fawwaz Syamil Imtiyaz",
   "angkatan": "2026/2027 Ganjil",
   "tautan": "https://publishing-request-e952f7.netlify.app/",
-  "modul": null
+  "modul": "modul/uscs-iup/"
  },
  {
   "id": "iup-03",
@@ -239,7 +239,7 @@
   "penyusun": "Anthony Tobias Manalu, Mikaila Ardinsly Zeinaldo",
   "angkatan": "2026/2027 Ganjil",
   "tautan": "https://sites.google.com/student.ub.ac.id/anthonymikailaalpro?usp=sharing",
-  "modul": null
+  "modul": "modul/cut-fill-iup/"
  },
  {
   "id": "iup-04",
@@ -250,7 +250,7 @@
   "penyusun": "Joseph Evanto, Valena Moreira Pinto",
   "angkatan": "2026/2027 Ganjil",
   "tautan": "https://sites.google.com/student.ub.ac.id/rainfall-data-correction/home",
-  "modul": null
+  "modul": "modul/double-mass-curve-iup/"
  },
  {
   "id": "iup-05",
@@ -261,6 +261,6 @@
   "penyusun": "Irfan Haqiqi Zen, Muhammad Ariq Alhafizi",
   "angkatan": "2026/2027 Ganjil",
   "tautan": "https://bit.ly/Calculate_DJ_FreewaySegments",
-  "modul": null
+  "modul": "modul/freeway-ds-iup/"
  }
 ]
