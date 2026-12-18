@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeoPlastis — Kalkulator Plastisitas & Konsistensi Tanah</title>
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            earth: {
+              cream: '#F6F1E9',
+              sand: '#EDE4D7',
+              ivory: '#FFFDF9',
+              border: '#E5DACB',
+              espresso: '#2D1E17',
+              bark: '#422E24',
+              terra: '#9C522B',
+              terraHover: '#7E3F1E',
+              clay: '#C48F5A',
+              text: '#2B1F19',
+              muted: '#6E5A4F',
+              moss: '#3D6B4F',
+              mossBg: '#EAF3ED',
+              ochre: '#B87D20',
+              ochreBg: '#FBF3E2',
+              stone: '#8C4A27',
+              stoneBg: '#F6EAE3',
+              rust: '#A63A2B',
+              rustBg: '#FCECE9',
+              slateMud: '#2F6680',
+              slateMudBg: '#E7F1F6',
+            },
+          },
+          boxShadow: {
+            earth: '0 4px 20px -4px rgba(45, 30, 23, 0.08), 0 2px 6px -2px rgba(45, 30, 23, 0.04)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Tekstur pasir halus untuk latar belakang utama */
+    body {
+      background-color: #F6F1E9;
+      background-image: radial-gradient(rgba(156, 82, 43, 0.045) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    /* Tekstur stratigrafi halus pada header */
+    .header-strata {
+      background-color: #2D1E17;
+      background-image: repeating-linear-gradient(
+        -8deg,
+        rgba(196, 143, 90, 0.05) 0px,
+        rgba(196, 143, 90, 0.05) 12px,
+        transparent 12px,
+        transparent 28px
+      );
+    }
+
+    /* Transisi mulus untuk indikator visualisasi */
+    .smooth-gauge {
+      transition: left 0.35s cubic-bezier(0.22, 1, 0.36, 1), width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Custom Range Slider bernuansa tanah */
+    input[type="range"].earth-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #E5DACB;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"].earth-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #9C522B;
+      border: 2.5px solid #FFFDF9;
+      box-shadow: 0 1px 4px rgba(45, 30, 23, 0.35);
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    input[type="range"].earth-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      background: #7E3F1E;
+    }
+    input[type="range"].earth-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #9C522B;
+      border: 2.5px solid #FFFDF9;
+      box-shadow: 0 1px 4px rgba(45, 30, 23, 0.35);
+      cursor: pointer;
+    }
+
+    /* Sembunyikan scrollbar horizontal pada bar preset */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Animasi ikon panah accordion */
+    details[open] .accordion-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Print Stylesheet yang rapi dan bersih */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        background-image: none !important;
+        color: #1F1611 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-full {
+        grid-column: span 12 / span 12 !important;
+        width: 100% !important;
+      }
+      .print-avoid-break {
+        break-inside: avoid;
+      }
+      .print-header-clean {
+        background: #2D1E17 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body class="text-earth-text font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Toast Notification (Pengganti alert) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-16 opacity-0 transition-all duration-300 pointer-events-none no-print">
+    <div class="bg-earth-espresso text-[#F7EFE5] px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 text-sm font-medium border border-earth-clay/40">
+      <svg class="w-4 h-4 text-earth-clay shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+      </svg>
+      <span id="toastMessage">Berhasil diperbarui</span>
+    </div>
+  </div>
+
+  <!-- ==================== 1. TOP NAVIGATION HEADER ==================== -->
+  <header class="header-strata text-[#F7EFE5] sticky top-0 z-40 shadow-md print-header-clean">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4 flex items-center justify-between gap-4">
+      <!-- Kiri: Logo Ikon Lapisan Tanah + Judul -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-earth-clay/20 border border-earth-clay/40 flex items-center justify-center shrink-0 shadow-inner">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M3 6.5C7 5 11 8 15 6.5C17.5 5.5 19.5 6 21 7V10.5C18.5 9.5 16.5 9.5 14 10.5C10 12 6.5 9 3 10.5V6.5Z" fill="#C48F5A"/>
+            <path d="M3 12.5C6.5 11 10 14 14 12.5C16.5 11.5 18.5 11.5 21 12.5V16C18.5 15 16.5 15 14 16C10 17.5 6.5 14.5 3 16V12.5Z" fill="#9C522B"/>
+            <path d="M3 18C6.5 16.5 10 19.5 14 18C16.5 17 18.5 17 21 18V20.5H3V18Z" fill="#6E391D"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white leading-tight">GeoPlastis</h1>
+          <p class="text-[11px] sm:text-xs text-[#DFCBB8] leading-snug">
+            Kalkulator Analisis Plastisitas &amp; Konsistensi Tanah
+          </p>
+        </div>
+      </div>
+
+      <!-- Kanan: Tombol Aksi Cepat -->
+      <div class="flex items-center gap-2 no-print">
+        <button type="button" onclick="applyPreset('plastis')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-[#F7EFE5] text-xs font-semibold transition cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>Reset</span>
+        </button>
+      </div>
+    </div>
+    <!-- Aksen Garis Stratigrafi Tipis -->
+    <div class="h-1 w-full flex">
+      <div class="w-1/3 bg-earth-clay"></div>
+      <div class="w-1/3 bg-earth-terra"></div>
+      <div class="w-1/3 bg-earth-stone"></div>
+    </div>
+  </header>
+
+  <!-- ==================== 2. BAR PRESET CONTOH CEPAT ==================== -->
+  <div class="bg-earth-ivory/90 border-b border-earth-border no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row sm:items-center gap-2.5">
+      <span class="text-xs font-extrabold uppercase tracking-wider text-earth-muted shrink-0">Contoh Cepat:</span>
+      <div id="presetBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" role="group" aria-label="Contoh Cepat">
+        <button type="button" data-preset="plastis" aria-pressed="false" onclick="applyPreset('plastis')" class="preset-btn px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border transition cursor-pointer focus:outline-none bg-earth-cream text-earth-espresso border-earth-border hover:bg-earth-sand">
+          Lempung Plastis
+        </button>
+        <button type="button" data-preset="ekspansif" aria-pressed="false" onclick="applyPreset('ekspansif')" class="preset-btn px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border transition cursor-pointer focus:outline-none bg-earth-cream text-earth-espresso border-earth-border hover:bg-earth-sand">
+          Lempung Ekspansif
+        </button>
+        <button type="button" data-preset="semiPadat" aria-pressed="false" onclick="applyPreset('semiPadat')" class="preset-btn px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border transition cursor-pointer focus:outline-none bg-earth-cream text-earth-espresso border-earth-border hover:bg-earth-sand">
+          Tanah Semi-Padat
+        </button>
+        <button type="button" data-preset="cair" aria-pressed="false" onclick="applyPreset('cair')" class="preset-btn px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border transition cursor-pointer focus:outline-none bg-earth-cream text-earth-espresso border-earth-border hover:bg-earth-sand">
+          Tanah Kondisi Cair
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 3. WORKSPACE 2 KOLOM ASIMETRIS ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- ==================== KOLOM KIRI (5/12, STICKY): PANEL INPUT ==================== -->
+      <section class="lg:col-span-5 lg:sticky lg:top-24 space-y-5 no-print">
+        <div class="bg-earth-ivory rounded-2xl border border-earth-border shadow-earth overflow-hidden">
+
+          <!-- Header Panel Input -->
+          <div class="px-5 py-4 bg-earth-sand/60 border-b border-earth-border">
+            <h2 class="text-sm sm:text-base font-extrabold text-earth-espresso">Panel Input Data Pengujian</h2>
+            <p class="text-xs text-earth-muted mt-0.5">Masukkan hasil penimbangan cawan dan parameter tanah</p>
+          </div>
+
+          <div class="p-5 space-y-6">
+            <!-- BAGIAN 1: DATA PENIMBANGAN UJI BATAS PLASTIS -->
+            <div class="space-y-3.5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-earth-espresso">
+                  1. Data Penimbangan Uji Batas Plastis
+                </h3>
+              </div>
+
+              <!-- Segmented Control Jumlah Percobaan -->
+              <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-earth-cream border border-earth-border">
+                <button type="button" id="segN-1" onclick="setTrialCount(1)" class="py-2 px-2 rounded-lg text-xs font-bold transition cursor-pointer bg-earth-espresso text-[#F7EFE5] shadow-sm">
+                  1 Percobaan
+                </button>
+                <button type="button" id="segN-2" onclick="setTrialCount(2)" class="py-2 px-2 rounded-lg text-xs font-bold transition cursor-pointer text-earth-muted hover:text-earth-espresso">
+                  2 Percobaan
+                </button>
+                <button type="button" id="segN-3" onclick="setTrialCount(3)" class="py-2 px-2 rounded-lg text-xs font-bold transition cursor-pointer text-earth-muted hover:text-earth-espresso">
+                  3 Percobaan
+                </button>
+              </div>
+
+              <!-- Daftar Kartu Input Percobaan -->
+              <div id="trialsInputContainer" class="space-y-3">
+                <!-- Diisi dinamis oleh JS -->
+              </div>
+            </div>
+
+            <hr class="border-earth-border" />
+
+            <!-- BAGIAN 2: DATA KARAKTERISTIK TANAH -->
+            <div class="space-y-4">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-earth-espresso">
+                2. Data Karakteristik Tanah
+              </h3>
+
+              <!-- Batas Cair (LL) -->
+              <div class="p-3.5 rounded-xl bg-earth-cream/70 border border-earth-border space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <label for="in-LL" class="text-xs font-bold text-earth-espresso">
+                    Batas Cair (<span class="font-mono text-earth-terra">LL</span>)
+                  </label>
+                  <div class="relative w-24">
+                    <input type="number" step="any" id="in-LL" value="55" oninput="syncSlider('LL')" class="w-full bg-earth-ivory rounded-lg border border-earth-border px-2.5 py-1.5 pr-6 text-right text-xs font-mono font-bold text-earth-espresso focus:outline-none focus:border-earth-terra focus:ring-2 focus:ring-earth-terra/20" />
+                    <span class="absolute right-2 top-1.5 text-[11px] font-bold text-earth-muted">%</span>
+                  </div>
+                </div>
+                <input type="range" id="slider-LL" min="5" max="120" step="0.5" value="55" oninput="syncInput('LL')" class="earth-slider" />
+              </div>
+
+              <!-- Kadar Air Alami (wn) -->
+              <div class="p-3.5 rounded-xl bg-earth-cream/70 border border-earth-border space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <label for="in-wn" class="text-xs font-bold text-earth-espresso">
+                    Kadar Air Alami (<span class="font-mono text-earth-terra">wₙ</span>)
+                  </label>
+                  <div class="relative w-24">
+                    <input type="number" step="any" id="in-wn" value="35" oninput="syncSlider('wn')" class="w-full bg-earth-ivory rounded-lg border border-earth-border px-2.5 py-1.5 pr-6 text-right text-xs font-mono font-bold text-earth-espresso focus:outline-none focus:border-earth-terra focus:ring-2 focus:ring-earth-terra/20" />
+                    <span class="absolute right-2 top-1.5 text-[11px] font-bold text-earth-muted">%</span>
+                  </div>
+                </div>
+                <input type="range" id="slider-wn" min="0" max="120" step="0.5" value="35" oninput="syncInput('wn')" class="earth-slider" />
+              </div>
+
+              <!-- Fraksi Lempung (%Clay) -->
+              <div class="p-3.5 rounded-xl bg-earth-cream/70 border border-earth-border space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <label for="in-clay" class="text-xs font-bold text-earth-espresso">
+                      Fraksi Lempung (<span class="font-mono text-earth-terra">%Clay</span>)
+                    </label>
+                    <span class="block text-[10px] text-earth-muted">(butiran &lt; 2 µm)</span>
+                  </div>
+                  <div class="relative w-24">
+                    <input type="number" step="any" id="in-clay" value="30" oninput="syncSlider('clay')" class="w-full bg-earth-ivory rounded-lg border border-earth-border px-2.5 py-1.5 pr-6 text-right text-xs font-mono font-bold text-earth-espresso focus:outline-none focus:border-earth-terra focus:ring-2 focus:ring-earth-terra/20" />
+                    <span class="absolute right-2 top-1.5 text-[11px] font-bold text-earth-muted">%</span>
+                  </div>
+                </div>
+                <input type="range" id="slider-clay" min="1" max="100" step="0.5" value="30" oninput="syncInput('clay')" class="earth-slider" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Tombol Aksi Bawah Panel Input -->
+          <div class="px-5 py-4 bg-earth-sand/50 border-t border-earth-border flex flex-wrap items-center gap-2">
+            <button type="button" onclick="calculateAll(true)" class="flex-1 min-w-[140px] bg-earth-terra hover:bg-earth-terraHover text-white font-bold py-2.5 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-xs sm:text-sm cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+              </svg>
+              Hitung Analisis
+            </button>
+            <button type="button" onclick="randomizeValidData()" class="px-3.5 py-2.5 rounded-xl bg-earth-ivory hover:bg-earth-cream border border-earth-border text-earth-espresso font-bold text-xs transition cursor-pointer">
+              Data Acak
+            </button>
+            <button type="button" onclick="clearInputs()" class="px-3 py-2.5 rounded-xl text-earth-muted hover:text-earth-rust hover:bg-earth-rustBg font-semibold text-xs transition cursor-pointer">
+              Kosongkan
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== KOLOM KANAN (7/12): HASIL, VISUALISASI & INTERPRETASI ==================== -->
+      <section class="lg:col-span-7 space-y-5 print-full">
+
+        <!-- PANEL VALIDASI ERROR ILMIAH -->
+        <div id="errorPanel" class="hidden bg-earth-rustBg border-2 border-earth-rust/40 rounded-2xl p-5 shadow-earth">
+          <div class="flex items-start gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-earth-rust text-white flex items-center justify-center shrink-0 shadow-sm mt-0.5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+            </div>
+            <div class="space-y-1">
+              <h3 id="errorTitle" class="text-sm sm:text-base font-extrabold text-earth-rust">Data Tidak Valid</h3>
+              <p id="errorDesc" class="text-xs sm:text-sm text-earth-espresso leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- KONTAINER HASIL VALID -->
+        <div id="resultsContainer" class="space-y-5">
+
+          <!-- GRID 6 KARTU KPI UTAMA (2x3 Desktop, 2 Kolom Mobile) -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5 print-avoid-break">
+            <!-- 1. Batas Plastis (PL) -->
+            <div class="bg-earth-ivory rounded-2xl border border-earth-border p-4 shadow-earth">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-earth-muted">Batas Plastis</span>
+                <span class="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded bg-earth-sand text-earth-espresso">PL</span>
+              </div>
+              <div class="mt-2 flex items-baseline gap-1">
+                <span id="kpi-PL" class="text-2xl sm:text-3xl font-extrabold font-mono text-earth-espresso">33.33</span>
+                <span class="text-xs font-bold text-earth-muted">%</span>
+              </div>
+              <p class="text-[11px] text-earth-muted mt-1.5 leading-snug">Kadar air saat tanah mulai retak</p>
+            </div>
+
+            <!-- 2. Indeks Plastisitas (PI) -->
+            <div class="bg-earth-ivory rounded-2xl border border-earth-border p-4 shadow-earth">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-earth-muted">Indeks Plastisitas</span>
+                <span class="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded bg-earth-terra/15 text-earth-terra">PI</span>
+              </div>
+              <div class="mt-2 flex items-baseline gap-1">
+                <span id="kpi-PI" class="text-2xl sm:text-3xl font-extrabold font-mono text-earth-terra">21.67</span>
+                <span class="text-xs font-bold text-earth-muted">%</span>
+              </div>
+              <p class="text-[11px] text-earth-muted mt-1.5 leading-snug">Rentang kadar air plastis (LL &minus; PL)</p>
+            </div>
+
+            <!-- 3. Aktivitas Lempung (A) -->
+            <div class="bg-earth-ivory rounded-2xl border border-earth-border p-4 shadow-earth">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-earth-muted">Aktivitas Lempung</span>
+                <span class="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded bg-earth-sand text-earth-espresso">A</span>
+              </div>
+              <div class="mt-2">
+                <span id="kpi-A" class="text-2xl sm:text-3xl font-extrabold font-mono text-earth-espresso">0.722</span>
+              </div>
+              <div class="mt-1.5">
+                <span id="kpi-badge-A" class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-earth-mossBg text-earth-moss">
+                  Tidak Aktif
+                </span>
+              </div>
+            </div>
+
+            <!-- 4. Indeks Cair (LI) -->
+            <div class="bg-earth-ivory rounded-2xl border border-earth-border p-4 shadow-earth">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-earth-muted">Indeks Cair</span>
+                <span class="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded bg-earth-sand text-earth-espresso">LI</span>
+              </div>
+              <div class="mt-2">
+                <span id="kpi-LI" class="text-2xl sm:text-3xl font-extrabold font-mono text-earth-espresso">0.077</span>
+              </div>
+              <div class="mt-1.5">
+                <span id="kpi-badge-LI" class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-earth-ochreBg text-earth-ochre">
+                  Plastis
+                </span>
+              </div>
+            </div>
+
+            <!-- 5. Indeks Konsistensi (CI) -->
+            <div class="bg-earth-ivory rounded-2xl border border-earth-border p-4 shadow-earth">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-earth-muted">Indeks Konsistensi</span>
+                <span class="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded bg-earth-sand text-earth-espresso">CI</span>
+              </div>
+              <div class="mt-2">
+                <span id="kpi-CI" class="text-2xl sm:text-3xl font-extrabold font-mono text-earth-espresso">0.923</span>
+              </div>
+              <p id="kpi-CI-desc" class="text-[11px] text-earth-muted mt-1.5 leading-snug">Posisi kadar air terhadap batas cair</p>
+            </div>
+
+            <!-- 6. Pemeriksaan LI + CI -->
+            <div class="bg-earth-mossBg/70 rounded-2xl border border-earth-moss/30 p-4 shadow-earth">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-earth-moss">Pemeriksaan</span>
+                <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-earth-moss text-white">LI+CI</span>
+              </div>
+              <div class="mt-2">
+                <span id="kpi-check" class="text-2xl sm:text-3xl font-extrabold font-mono text-earth-moss">1.000</span>
+              </div>
+              <div class="mt-1.5">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-earth-moss text-white">
+                  ✓ Valid / Konsisten
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- VISUALISASI 1: DIAGRAM KONSISTENSI TANAH (SKALA BATAS ATTERBERG) -->
+          <div class="bg-earth-ivory rounded-2xl border border-earth-border p-5 shadow-earth print-avoid-break">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="text-sm font-extrabold text-earth-espresso">Diagram Konsistensi Tanah (Skala Batas Atterberg)</h3>
+                <p class="text-xs text-earth-muted mt-0.5">Posisi kadar air alami lapangan (<span class="font-mono font-semibold">wₙ</span>) terhadap <span class="font-mono font-semibold">PL</span> dan <span class="font-mono font-semibold">LL</span></p>
+              </div>
+              <span id="viz-kons-badge" class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-earth-ochreBg text-earth-ochre self-start">
+                Plastis
+              </span>
+            </div>
+
+            <div class="relative pt-11 pb-2 px-1">
+              <!-- Pin Penanda Dinamis wn -->
+              <div id="wn-pin" class="smooth-gauge absolute top-0 z-20 -translate-x-1/2 flex flex-col items-center" style="left: 46%;">
+                <div class="bg-earth-espresso text-[#F7EFE5] text-[11px] font-bold px-2.5 py-1 rounded-lg shadow-md whitespace-nowrap flex items-center gap-1.5 border border-earth-clay/50">
+                  <span>wₙ =</span>
+                  <span id="wn-pin-val" class="font-mono text-earth-clay">35.0%</span>
+                </div>
+                <div class="w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-t-[7px] border-t-earth-espresso"></div>
+              </div>
+
+              <!-- Pita 3 Zona Bumi -->
+              <div class="h-11 w-full rounded-xl overflow-hidden flex shadow-inner border border-earth-border">
+                <!-- Semi-Padat / Padat (< PL) -->
+                <div id="bar-solid" class="smooth-gauge h-full flex items-center justify-center overflow-hidden border-r-2 border-earth-espresso" style="width: 44%; background: linear-gradient(90deg, #8C4A27 0%, #A6603B 100%);">
+                  <span class="text-[11px] font-bold text-white drop-shadow-sm truncate px-1.5">Semi-Padat / Padat</span>
+                </div>
+                <!-- Plastis (PL s.d. LL) -->
+                <div id="bar-plastic" class="smooth-gauge h-full flex items-center justify-center overflow-hidden border-r-2 border-earth-rust" style="width: 29%; background: linear-gradient(90deg, #C48F5A 0%, #B87D20 100%);">
+                  <span class="text-[11px] font-bold text-white drop-shadow-sm truncate px-1.5">Plastis (PI)</span>
+                </div>
+                <!-- Cair (> LL) -->
+                <div id="bar-liquid" class="smooth-gauge h-full flex-1 flex items-center justify-center overflow-hidden" style="background: linear-gradient(90deg, #3E7B98 0%, #2F6680 100%);">
+                  <span class="text-[11px] font-bold text-white drop-shadow-sm truncate px-1.5">Cair</span>
+                </div>
+              </div>
+
+              <!-- Skala Bawah -->
+              <div class="relative h-9 mt-1.5 text-[11px] font-mono text-earth-muted">
+                <div class="absolute left-0 top-0 flex flex-col items-start">
+                  <span class="h-2 w-0.5 bg-earth-border mb-0.5"></span>
+                  <span>0%</span>
+                </div>
+                <div id="scale-PL" class="smooth-gauge absolute top-0 -translate-x-1/2 flex flex-col items-center" style="left: 44%;">
+                  <span class="h-2.5 w-0.5 bg-earth-espresso mb-0.5"></span>
+                  <span class="font-bold text-earth-espresso bg-earth-ivory px-1 rounded">PL <span id="scale-PL-text">33.3%</span></span>
+                </div>
+                <div id="scale-LL" class="smooth-gauge absolute top-0 -translate-x-1/2 flex flex-col items-center" style="left: 73%;">
+                  <span class="h-2.5 w-0.5 bg-earth-rust mb-0.5"></span>
+                  <span class="font-bold text-earth-rust bg-earth-ivory px-1 rounded">LL <span id="scale-LL-text">55.0%</span></span>
+                </div>
+                <div class="absolute right-0 top-0 flex flex-col items-end">
+                  <span class="h-2 w-0.5 bg-earth-border mb-0.5"></span>
+                  <span id="scale-max-text">75%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- VISUALISASI 2: METERAN AKTIVITAS LEMPUNG (SKEMPTON) -->
+          <div class="bg-earth-ivory rounded-2xl border border-earth-border p-5 shadow-earth print-avoid-break">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="text-sm font-extrabold text-earth-espresso">Meteran Aktivitas Lempung (Skempton)</h3>
+                <p class="text-xs text-earth-muted mt-0.5">Indikator kepekaan mineral lempung terhadap kadar air (<span class="font-mono font-semibold">A = PI / %Clay</span>)</p>
+              </div>
+              <span id="viz-A-badge" class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-earth-mossBg text-earth-moss self-start">
+                A = 0.722 (Tidak Aktif)
+              </span>
+            </div>
+
+            <div class="relative pt-9 pb-1">
+              <!-- Jarum Penanda Nilai A -->
+              <div id="A-pin" class="smooth-gauge absolute top-0 z-20 -translate-x-1/2 flex flex-col items-center" style="left: 36%;">
+                <span id="A-pin-val" class="bg-earth-espresso text-earth-clay text-[11px] font-mono font-bold px-2 py-0.5 rounded-md shadow">0.722</span>
+                <div class="w-0 h-0 border-l-[5px] border-l-transparent border-r-[5px] border-r-transparent border-t-[6px] border-t-earth-espresso"></div>
+              </div>
+
+              <!-- 3 Zona Aktivitas -->
+              <div class="h-7 w-full rounded-xl overflow-hidden flex border border-earth-border shadow-inner">
+                <div class="w-[37.5%] bg-earth-mossBg flex items-center justify-center border-r border-earth-ivory">
+                  <span class="text-[11px] font-bold text-earth-moss truncate px-1">Tidak Aktif (&lt; 0.75)</span>
+                </div>
+                <div class="w-[25%] bg-earth-ochreBg flex items-center justify-center border-r border-earth-ivory">
+                  <span class="text-[11px] font-bold text-earth-ochre truncate px-1">Normal</span>
+                </div>
+                <div class="w-[37.5%] bg-earth-rustBg flex items-center justify-center">
+                  <span class="text-[11px] font-bold text-earth-rust truncate px-1">Aktif (&gt; 1.25)</span>
+                </div>
+              </div>
+
+              <div class="relative h-5 mt-1 text-[11px] font-mono text-earth-muted">
+                <span class="absolute left-0">0.00</span>
+                <span class="absolute left-[37.5%] -translate-x-1/2 font-bold text-earth-espresso">0.75</span>
+                <span class="absolute left-[62.5%] -translate-x-1/2 font-bold text-earth-espresso">1.25</span>
+                <span class="absolute right-0">2.00+</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- TABEL RINCIAN HASIL PERCOBAAN BATAS PLASTIS -->
+          <div class="bg-earth-ivory rounded-2xl border border-earth-border shadow-earth overflow-hidden print-avoid-break">
+            <div class="px-5 py-3.5 border-b border-earth-border bg-earth-sand/50 flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-earth-espresso">Rincian Hasil Percobaan Batas Plastis</h3>
+              <span class="text-[11px] font-mono text-earth-muted">Satuan: gram &amp; %</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-earth-cream text-earth-muted text-[11px] uppercase tracking-wider border-b border-earth-border">
+                    <th class="py-3 px-4 font-bold">Percobaan</th>
+                    <th class="py-3 px-3 font-bold text-right">W₁ (g)</th>
+                    <th class="py-3 px-3 font-bold text-right">W₂ (g)</th>
+                    <th class="py-3 px-3 font-bold text-right">W₃ (g)</th>
+                    <th class="py-3 px-3 font-bold text-right text-earth-espresso">Ww (g)</th>
+                    <th class="py-3 px-3 font-bold text-right text-earth-espresso">Ws (g)</th>
+                    <th class="py-3 px-4 font-bold text-right text-earth-terra">wᵢ (%)</th>
+                  </tr>
+                </thead>
+                <tbody id="summaryTableBody" class="divide-y divide-earth-border/60 font-mono">
+                  <!-- Diisi dinamis -->
+                </tbody>
+                <tfoot class="bg-earth-sand/60 border-t-2 border-earth-border font-bold">
+                  <tr>
+                    <td colspan="6" class="py-3 px-4 text-right text-earth-espresso text-xs sm:text-sm">
+                      Rata-rata Batas Plastis (PL)
+                    </td>
+                    <td id="summaryTablePL" class="py-3 px-4 text-right font-mono text-earth-terra text-sm">
+                      33.33%
+                    </td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+          <!-- KARTU INTERPRETASI KONDISI TANAH -->
+          <div class="bg-earth-ivory rounded-2xl border border-earth-border p-5 shadow-earth print-avoid-break">
+            <div class="flex items-center gap-2.5 mb-3">
+              <div class="w-8 h-8 rounded-xl bg-earth-terra/15 text-earth-terra flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <h3 class="text-sm font-extrabold text-earth-espresso">Interpretasi Kondisi Tanah</h3>
+            </div>
+            <p id="interpretationText" class="text-sm text-earth-text leading-relaxed"></p>
+            <div class="mt-3.5 p-3 rounded-xl bg-earth-cream border border-earth-border text-xs text-earth-muted leading-relaxed">
+              <strong class="text-earth-espresso">Catatan Praktis:</strong> Nilai Aktivitas Lempung (<span class="font-mono">A</span>) dan Indeks Plastisitas (<span class="font-mono">PI</span>) mencerminkan karakter mineral lempung dan sifat plastisitas tanah secara kualitatif, bukan menyatakan persentase pengembangan volume tanah secara langsung.
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ACCORDION OPSIONAL: KAMUS SINGKAT PARAMETER (TERTUTUP DEFAULT) -->
+        <details class="bg-earth-ivory rounded-2xl border border-earth-border shadow-earth overflow-hidden group no-print">
+          <summary class="px-5 py-4 cursor-pointer select-none flex items-center justify-between gap-3 hover:bg-earth-cream/60 transition list-none">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-earth-sand text-earth-espresso flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>
+              </span>
+              <div>
+                <h3 class="text-sm font-extrabold text-earth-espresso">Kamus Singkat Parameter</h3>
+                <p class="text-[11px] text-earth-muted">Klik untuk melihat arti simbol geoteknik yang digunakan</p>
+              </div>
+            </div>
+            <svg class="accordion-chevron w-5 h-5 text-earth-muted transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </summary>
+          <div class="px-5 pb-5 pt-2 border-t border-earth-border">
+            <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div class="p-2.5 rounded-xl bg-earth-cream/70 border border-earth-border/70">
+                <dt class="font-mono font-bold text-earth-terra">W₁, W₂, W₃ (g)</dt>
+                <dd class="text-earth-muted mt-0.5">Berat cawan kosong (W₁), cawan + tanah basah (W₂), dan cawan + tanah kering oven (W₃).</dd>
+              </div>
+              <div class="p-2.5 rounded-xl bg-earth-cream/70 border border-earth-border/70">
+                <dt class="font-mono font-bold text-earth-terra">Ww &amp; Ws (g)</dt>
+                <dd class="text-earth-muted mt-0.5">Berat air yang menguap (Ww = W₂ &minus; W₃) dan berat butiran tanah kering (Ws = W₃ &minus; W₁).</dd>
+              </div>
+              <div class="p-2.5 rounded-xl bg-earth-cream/70 border border-earth-border/70">
+                <dt class="font-mono font-bold text-earth-terra">PL — Batas Plastis (%)</dt>
+                <dd class="text-earth-muted mt-0.5">Kadar air minimum saat tanah masih bersifat plastis dan mulai retak ketika digulung.</dd>
+              </div>
+              <div class="p-2.5 rounded-xl bg-earth-cream/70 border border-earth-border/70">
+                <dt class="font-mono font-bold text-earth-terra">LL — Batas Cair (%)</dt>
+                <dd class="text-earth-muted mt-0.5">Kadar air pada peralihan tanah dari kondisi plastis menjadi kondisi cair.</dd>
+              </div>
+              <div class="p-2.5 rounded-xl bg-earth-cream/70 border border-earth-border/70">
+                <dt class="font-mono font-bold text-earth-terra">PI — Indeks Plastisitas (%)</dt>
+                <dd class="text-earth-muted mt-0.5">Rentang kadar air ketika tanah berada dalam keadaan plastis (PI = LL &minus; PL).</dd>
+              </div>
+              <div class="p-2.5 rounded-xl bg-earth-cream/70 border border-earth-border/70">
+                <dt class="font-mono font-bold text-earth-terra">A — Aktivitas Lempung</dt>
+                <dd class="text-earth-muted mt-0.5">Rasio PI terhadap fraksi lempung (&lt; 2 µm) untuk mengenali kepekaan mineral lempung.</dd>
+              </div>
+              <div class="p-2.5 rounded-xl bg-earth-cream/70 border border-earth-border/70">
+                <dt class="font-mono font-bold text-earth-terra">LI — Indeks Cair</dt>
+                <dd class="text-earth-muted mt-0.5">Posisi kadar air alami terhadap batas plastis: LI &lt; 0 semi-padat, 0&ndash;1 plastis, &gt; 1 cair.</dd>
+              </div>
+              <div class="p-2.5 rounded-xl bg-earth-cream/70 border border-earth-border/70">
+                <dt class="font-mono font-bold text-earth-terra">CI — Indeks Konsistensi</dt>
+                <dd class="text-earth-muted mt-0.5">Posisi kadar air alami terhadap batas cair; secara matematis selalu memenuhi LI + CI = 1.</dd>
+              </div>
+            </dl>
+          </div>
+        </details>
+
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer Ringkas Universal -->
+  <footer class="border-t border-earth-border bg-earth-ivory/80 py-4 mt-8 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs text-earth-muted">
+      <strong>GeoPlastis</strong> &mdash; Alat Bantu Hitung Plastisitas &amp; Konsistensi Tanah untuk Praktisi, Pelajar, dan Masyarakat Indonesia.
+    </div>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    const TOLERANSI = 0.000001;
+
+    // State aplikasi
+    let currentN = 1;
+    let activePresetKey = null;
+    let toastTimer = null;
+    let trialData = [
+      { W1: 15, W2: 35, W3: 30 },
+      { W1: 14.5, W2: 33.2, W3: 28.8 },
+      { W1: 15.2, W2: 35.1, W3: 30.4 },
+    ];
+
+    /**
+     * Menampilkan notifikasi toast di sudut kanan bawah
+     */
+    function showToast(message) {
+      const toastEl = document.getElementById('toast');
+      const msgEl = document.getElementById('toastMessage');
+      if (!toastEl || !msgEl) return;
+
+      msgEl.textContent = message;
+      toastEl.classList.remove('translate-y-16', 'opacity-0');
+      toastEl.classList.add('translate-y-0', 'opacity-100');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove('translate-y-0', 'opacity-100');
+        toastEl.classList.add('translate-y-16', 'opacity-0');
+      }, 2600);
+    }
+
+    /**
+     * Single source of truth untuk status aktif tombol preset "Contoh Cepat"
+     */
+    function setActivePreset(key) {
+      activePresetKey = key;
+      const buttons = document.querySelectorAll('#presetBar .preset-btn');
+      const activeClasses = ['bg-earth-terra', 'text-white', 'border-earth-terra', 'shadow-sm', 'font-bold'];
+      const inactiveClasses = ['bg-earth-cream', 'text-earth-espresso', 'border-earth-border', 'hover:bg-earth-sand', 'font-semibold'];
+
+      buttons.forEach((btn) => {
+        const isActive = key !== null && btn.dataset.preset === key;
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+
+        if (isActive) {
+          btn.classList.remove(...inactiveClasses);
+          btn.classList.add(...activeClasses);
+        } else {
+          btn.classList.remove(...activeClasses);
+          btn.classList.add(...inactiveClasses);
+        }
+        btn.blur();
+      });
+    }
+
+    /**
+     * Menyimpan nilai input percobaan dari DOM ke state sebelum re-render
+     */
+    function saveTrialsFromDOM() {
+      for (let i = 1; i <= currentN; i++) {
+        const el1 = document.getElementById('in-W1-' + i);
+        const el2 = document.getElementById('in-W2-' + i);
+        const el3 = document.getElementById('in-W3-' + i);
+        if (el1 && el2 && el3) {
+          trialData[i - 1] = {
+            W1: el1.value,
+            W2: el2.value,
+            W3: el3.value,
+          };
+        }
+      }
+    }
+
+    /**
+     * Handler saat pengguna mengubah input secara manual
+     */
+    function handleManualInput() {
+      if (activePresetKey !== null) {
+        setActivePreset(null);
+      }
+      calculateAll(false);
+    }
+
+    /**
+     * Mengubah jumlah percobaan (1, 2, atau 3)
+     */
+    function setTrialCount(n) {
+      saveTrialsFromDOM();
+      currentN = n;
+      setActivePreset(null);
+
+      for (let i = 1; i <= 3; i++) {
+        const btn = document.getElementById('segN-' + i);
+        if (!btn) continue;
+        btn.className =
+          i === currentN
+            ? 'py-2 px-2 rounded-lg text-xs font-bold transition cursor-pointer bg-earth-espresso text-[#F7EFE5] shadow-sm'
+            : 'py-2 px-2 rounded-lg text-xs font-bold transition cursor-pointer text-earth-muted hover:text-earth-espresso';
+      }
+
+      renderTrialInputs();
+      calculateAll(false);
+    }
+
+    /**
+     * Merender kartu input penimbangan W1, W2, W3 untuk 1..n percobaan
+     */
+    function renderTrialInputs() {
+      const container = document.getElementById('trialsInputContainer');
+      if (!container) return;
+
+      let html = '';
+      for (let i = 1; i <= currentN; i++) {
+        const t = trialData[i - 1] || { W1: '', W2: '', W3: '' };
+        html += `
+          <div class="p-3.5 rounded-xl bg-earth-cream/70 border border-earth-border space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-earth-espresso">Percobaan ${i}</span>
+              <div class="flex items-center gap-1.5 text-[10px] font-mono">
+                <span id="chip-Ww-${i}" class="px-1.5 py-0.5 rounded bg-earth-ivory border border-earth-border text-earth-muted">Ww: -</span>
+                <span id="chip-Ws-${i}" class="px-1.5 py-0.5 rounded bg-earth-ivory border border-earth-border text-earth-muted">Ws: -</span>
+                <span id="chip-w-${i}" class="px-1.5 py-0.5 rounded bg-earth-terra/15 text-earth-terra font-bold">w: -</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label for="in-W1-${i}" class="block text-[10px] font-bold text-earth-muted mb-1">W₁ Cawan (g)</label>
+                <input type="number" step="any" id="in-W1-${i}" value="${t.W1}" oninput="handleManualInput()" class="w-full bg-earth-ivory rounded-lg border border-earth-border px-2.5 py-1.5 text-xs font-mono font-bold text-earth-espresso focus:outline-none focus:border-earth-terra focus:ring-2 focus:ring-earth-terra/20" />
+              </div>
+              <div>
+                <label for="in-W2-${i}" class="block text-[10px] font-bold text-earth-muted mb-1">W₂ Basah (g)</label>
+                <input type="number" step="any" id="in-W2-${i}" value="${t.W2}" oninput="handleManualInput()" class="w-full bg-earth-ivory rounded-lg border border-earth-border px-2.5 py-1.5 text-xs font-mono font-bold text-earth-espresso focus:outline-none focus:border-earth-terra focus:ring-2 focus:ring-earth-terra/20" />
+              </div>
+              <div>
+                <label for="in-W3-${i}" class="block text-[10px] font-bold text-earth-muted mb-1">W₃ Kering (g)</label>
+                <input type="number" step="any" id="in-W3-${i}" value="${t.W3}" oninput="handleManualInput()" class="w-full bg-earth-ivory rounded-lg border border-earth-border px-2.5 py-1.5 text-xs font-mono font-bold text-earth-espresso focus:outline-none focus:border-earth-terra focus:ring-2 focus:ring-earth-terra/20" />
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      container.innerHTML = html;
+    }
+
+    /**
+     * Sinkronisasi input angka <-> slider
+     */
+    function syncSlider(field) {
+      const inputEl = document.getElementById('in-' + field);
+      const sliderEl = document.getElementById('slider-' + field);
+      if (!inputEl || !sliderEl) return;
+
+      const val = parseFloat(inputEl.value);
+      if (!isNaN(val)) {
+        const clamped = Math.min(Math.max(val, parseFloat(sliderEl.min)), parseFloat(sliderEl.max));
+        sliderEl.value = clamped;
+      }
+      handleManualInput();
+    }
+
+    function syncInput(field) {
+      const sliderEl = document.getElementById('slider-' + field);
+      const inputEl = document.getElementById('in-' + field);
+      if (!sliderEl || !inputEl) return;
+
+      inputEl.value = sliderEl.value;
+      handleManualInput();
+    }
+
+    /**
+     * Menerapkan 4 Preset Contoh Cepat
+     */
+    function applyPreset(key) {
+      const presets = {
+        plastis: {
+          n: 1,
+          trials: [{ W1: 15, W2: 35, W3: 30 }],
+          LL: 55,
+          wn: 35,
+          clay: 30,
+          toast: 'Contoh "Lempung Plastis" diterapkan',
+        },
+        ekspansif: {
+          n: 3,
+          trials: [
+            { W1: 15.0, W2: 34.0, W3: 29.5 },
+            { W1: 14.5, W2: 33.2, W3: 28.8 },
+            { W1: 15.2, W2: 35.1, W3: 30.4 },
+          ],
+          LL: 78,
+          wn: 52,
+          clay: 30,
+          toast: 'Contoh "Lempung Ekspansif" diterapkan',
+        },
+        semiPadat: {
+          n: 2,
+          trials: [
+            { W1: 14.0, W2: 34.0, W3: 29.0 },
+            { W1: 14.2, W2: 34.5, W3: 29.4 },
+          ],
+          LL: 58,
+          wn: 24,
+          clay: 28,
+          toast: 'Contoh "Tanah Semi-Padat" diterapkan',
+        },
+        cair: {
+          n: 2,
+          trials: [
+            { W1: 15.0, W2: 33.0, W3: 29.0 },
+            { W1: 15.5, W2: 34.0, W3: 29.8 },
+          ],
+          LL: 64,
+          wn: 72,
+          clay: 32,
+          toast: 'Contoh "Tanah Kondisi Cair" diterapkan',
+        },
+      };
+
+      const p = presets[key];
+      if (!p) return;
+
+      for (let i = 0; i < p.trials.length; i++) {
+        trialData[i] = { ...p.trials[i] };
+      }
+
+      currentN = p.n;
+      for (let i = 1; i <= 3; i++) {
+        const btn = document.getElementById('segN-' + i);
+        if (!btn) continue;
+        btn.className =
+          i === currentN
+            ? 'py-2 px-2 rounded-lg text-xs font-bold transition cursor-pointer bg-earth-espresso text-[#F7EFE5] shadow-sm'
+            : 'py-2 px-2 rounded-lg text-xs font-bold transition cursor-pointer text-earth-muted hover:text-earth-espresso';
+      }
+
+      document.getElementById('in-LL').value = p.LL;
+      document.getElementById('slider-LL').value = p.LL;
+      document.getElementById('in-wn').value = p.wn;
+      document.getElementById('slider-wn').value = p.wn;
+      document.getElementById('in-clay').value = p.clay;
+      document.getElementById('slider-clay').value = p.clay;
+
+      setActivePreset(key);
+      renderTrialInputs();
+      calculateAll(false);
+      showToast(p.toast);
+    }
+
+    /**
+     * Menghasilkan data uji valid secara acak
+     */
+    function randomizeValidData() {
+      const rand = (min, max) => +(min + Math.random() * (max - min)).toFixed(1);
+      const basePL = rand(18, 36);
+      let sumW = 0;
+
+      for (let i = 0; i < currentN; i++) {
+        const W1 = rand(12, 18);
+        const Ws = rand(12, 22);
+        const targetW = Math.max(12, basePL + rand(-2.5, 2.5));
+        const Ww = +((targetW / 100) * Ws).toFixed(1);
+        const W3 = +(W1 + Ws).toFixed(1);
+        const W2 = +(W3 + Math.max(1.2, Ww)).toFixed(1);
+        trialData[i] = { W1, W2, W3 };
+        sumW += ((W2 - W3) / (W3 - W1)) * 100;
+      }
+
+      const avgPL = sumW / currentN;
+      const LL = +(avgPL + rand(12, 42)).toFixed(1);
+      const wn = +(Math.max(5, avgPL + rand(-12, LL - avgPL + 12))).toFixed(1);
+      const clay = rand(15, 50);
+
+      document.getElementById('in-LL').value = LL;
+      document.getElementById('slider-LL').value = Math.min(120, LL);
+      document.getElementById('in-wn').value = wn;
+      document.getElementById('slider-wn').value = Math.min(120, wn);
+      document.getElementById('in-clay').value = clay;
+      document.getElementById('slider-clay').value = Math.min(100, clay);
+
+      setActivePreset(null);
+      renderTrialInputs();
+      calculateAll(false);
+      showToast('Data uji acak yang valid berhasil dibuat');
+    }
+
+    /**
+     * Mengosongkan semua input
+     */
+    function clearInputs() {
+      for (let i = 0; i < currentN; i++) {
+        trialData[i] = { W1: '', W2: '', W3: '' };
+      }
+      document.getElementById('in-LL').value = '';
+      document.getElementById('in-wn').value = '';
+      document.getElementById('in-clay').value = '';
+      setActivePreset(null);
+      renderTrialInputs();
+      calculateAll(false);
+      showToast('Semua kolom input dikosongkan');
+    }
+
+    /**
+     * Menampilkan atau menyembunyikan panel error ilmiah
+     */
+    function showError(title, desc) {
+      document.getElementById('errorTitle').textContent = title;
+      document.getElementById('errorDesc').textContent = desc;
+      document.getElementById('errorPanel').classList.remove('hidden');
+      document.getElementById('resultsContainer').classList.add('hidden');
+    }
+
+    function hideError() {
+      document.getElementById('errorPanel').classList.add('hidden');
+      document.getElementById('resultsContainer').classList.remove('hidden');
+    }
+
+    /**
+     * Klasifikasi Aktivitas Lempung (Skempton, 1953)
+     */
+    function klasifikasiAktivitas(A) {
+      if (A < 0.75) {
+        return {
+          label: 'Tidak Aktif',
+          badgeClass: 'bg-earth-mossBg text-earth-moss',
+          detail: 'mineral lempung relatif tidak sensitif terhadap perubahan air (cenderung kaolinit) dengan potensi kembang-susut rendah',
+        };
+      } else if (A <= 1.25) {
+        return {
+          label: 'Normal',
+          badgeClass: 'bg-earth-ochreBg text-earth-ochre',
+          detail: 'mineral lempung memiliki kepekaan sedang terhadap perubahan kadar air (cenderung illit)',
+        };
+      } else {
+        return {
+          label: 'Aktif',
+          badgeClass: 'bg-earth-rustBg text-earth-rust',
+          detail: 'mineral lempung sangat peka terhadap kadar air (cenderung montmorilonit) dan perlu perhatian khusus terhadap potensi kembang-susut',
+        };
+      }
+    }
+
+    /**
+     * Penentuan Kondisi Konsistensi Tanah berdasarkan LI
+     */
+    function kondisiKonsistensi(LI) {
+      if (LI < 0) {
+        return {
+          label: 'Semi-Padat / Padat',
+          fullLabel: 'Di bawah batas plastis (semi-padat atau padat)',
+          badgeClass: 'bg-earth-stoneBg text-earth-stone',
+          detail: 'Kadar air alami lebih rendah dari batas plastis sehingga tanah bersifat kaku, cenderung rapuh, dan mudah retak saat dibentuk.',
+        };
+      } else if (LI <= 1) {
+        return {
+          label: 'Plastis',
+          fullLabel: 'Plastis',
+          badgeClass: 'bg-earth-ochreBg text-earth-ochre',
+          detail: 'Kadar air alami berada di antara batas plastis dan batas cair sehingga tanah mudah dibentuk tanpa retak maupun mengalir.',
+        };
+      } else {
+        return {
+          label: 'Cair',
+          fullLabel: 'Cair',
+          badgeClass: 'bg-earth-slateMudBg text-earth-slateMud',
+          detail: 'Kadar air alami melampaui batas cair sehingga tanah sangat lunak, berdaya dukung rendah, dan berperilaku seperti fluida kental.',
+        };
+      }
+    }
+
+    /**
+     * Memperbarui visualisasi Diagram Atterberg dan Meteran Aktivitas Skempton
+     */
+    function updateVisualizations(PL, LL, wn, A, aktInfo, konsInfo) {
+      // 1. Skala Batas Atterberg
+      const maxScale = Math.max(Math.ceil((Math.max(LL, wn) * 1.25) / 10) * 10, 60);
+      const plPct = Math.min(Math.max((PL / maxScale) * 100, 8), 82);
+      const llPct = Math.min(Math.max((LL / maxScale) * 100, plPct + 8), 92);
+      const wnPct = Math.min(Math.max((wn / maxScale) * 100, 2), 98);
+
+      document.getElementById('bar-solid').style.width = plPct + '%';
+      document.getElementById('bar-plastic').style.width = (llPct - plPct) + '%';
+
+      document.getElementById('scale-PL').style.left = plPct + '%';
+      document.getElementById('scale-PL-text').textContent = PL.toFixed(1) + '%';
+      document.getElementById('scale-LL').style.left = llPct + '%';
+      document.getElementById('scale-LL-text').textContent = LL.toFixed(1) + '%';
+      document.getElementById('scale-max-text').textContent = maxScale + '%';
+
+      document.getElementById('wn-pin').style.left = wnPct + '%';
+      document.getElementById('wn-pin-val').textContent = wn.toFixed(1) + '%';
+
+      const konsBadge = document.getElementById('viz-kons-badge');
+      konsBadge.textContent = konsInfo.fullLabel;
+      konsBadge.className = 'inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold self-start ' + konsInfo.badgeClass;
+
+      // 2. Meteran Aktivitas Lempung (0.00 - 2.00+)
+      const aPct = Math.min(Math.max((A / 2.0) * 100, 2), 98);
+      document.getElementById('A-pin').style.left = aPct + '%';
+      document.getElementById('A-pin-val').textContent = A.toFixed(3);
+
+      const aBadge = document.getElementById('viz-A-badge');
+      aBadge.textContent = `A = ${A.toFixed(3)} (${aktInfo.label})`;
+      aBadge.className = 'inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold self-start ' + aktInfo.badgeClass;
+    }
+
+    /**
+     * Fungsi utama perhitungan & validasi menyeluruh
+     */
+    function calculateAll(isExplicitClick) {
+      saveTrialsFromDOM();
+
+      const hasil = [];
+      let firstError = null;
+
+      // 1. Validasi dan pratinjau tiap percobaan (1..n)
+      for (let i = 1; i <= currentN; i++) {
+        const raw1 = document.getElementById('in-W1-' + i)?.value;
+        const raw2 = document.getElementById('in-W2-' + i)?.value;
+        const raw3 = document.getElementById('in-W3-' + i)?.value;
+
+        const chipWw = document.getElementById('chip-Ww-' + i);
+        const chipWs = document.getElementById('chip-Ws-' + i);
+        const chipW = document.getElementById('chip-w-' + i);
+
+        const W1 = parseFloat(raw1);
+        const W2 = parseFloat(raw2);
+        const W3 = parseFloat(raw3);
+
+        if (raw1 === '' || raw2 === '' || raw3 === '' || isNaN(W1) || isNaN(W2) || isNaN(W3)) {
+          if (chipWw) chipWw.textContent = 'Ww: -';
+          if (chipWs) chipWs.textContent = 'Ws: -';
+          if (chipW) chipW.textContent = 'w: -';
+          if (!firstError) {
+            firstError = {
+              title: `Data Penimbangan Percobaan ${i} Belum Lengkap`,
+              desc: `Lengkapi seluruh nilai berat cawan kosong (W₁), cawan + tanah basah (W₂), dan cawan + tanah kering (W₃) dengan angka yang valid.`,
+            };
+          }
+          continue;
+        }
+
+        if (!(W1 > 0 && W2 > 0 && W3 > 0)) {
+          if (chipWw) chipWw.textContent = 'Ww: !';
+          if (chipWs) chipWs.textContent = 'Ws: !';
+          if (chipW) chipW.textContent = 'w: !';
+          if (!firstError) {
+            firstError = {
+              title: `Nilai Berat Tidak Valid pada Percobaan ${i}`,
+              desc: `Secara fisik, berat cawan (W₁), tanah basah (W₂), dan tanah kering (W₃) harus bernilai positif lebih dari 0 gram.`,
+            };
+          }
+          continue;
+        }
+
+        if (W2 <= W3 || W3 <= W1) {
+          if (chipWw) chipWw.textContent = `Ww: ${(W2 - W3).toFixed(2)}g`;
+          if (chipWs) chipWs.textContent = `Ws: ${(W3 - W1).toFixed(2)}g`;
+          if (chipW) chipW.textContent = 'w: !';
+          if (!firstError) {
+            const alasan =
+              W2 <= W3
+                ? `Berat cawan + tanah basah (W₂ = ${W2} g) harus lebih besar daripada berat setelah dioven (W₃ = ${W3} g), karena sampel tanah basah mengandung air yang akan menguap saat pengeringan.`
+                : `Berat cawan + tanah kering (W₃ = ${W3} g) harus lebih besar daripada berat cawan kosong (W₁ = ${W1} g), agar berat butiran tanah kering bernilai positif.`;
+            firstError = {
+              title: `Urutan Penimbangan Tidak Konsisten pada Percobaan ${i}`,
+              desc: `${alasan} Pastikan urutan penimbangan memenuhi W₂ > W₃ > W₁.`,
+            };
+          }
+          continue;
+        }
+
+        const Ww = W2 - W3;
+        const Ws = W3 - W1;
+        const w = (Ww / Ws) * 100;
+
+        if (chipWw) chipWw.textContent = `Ww: ${Ww.toFixed(2)}g`;
+        if (chipWs) chipWs.textContent = `Ws: ${Ws.toFixed(2)}g`;
+        if (chipW) chipW.textContent = `w: ${w.toFixed(2)}%`;
+
+        hasil.push({ idx: i, W1, W2, W3, Ww, Ws, w });
+      }
+
+      if (firstError) {
+        showError(firstError.title, firstError.desc);
+        return;
+      }
+
+      // 2. Validasi data karakteristik tanah (LL, wn, %Clay)
+      const rawLL = document.getElementById('in-LL').value;
+      const rawWn = document.getElementById('in-wn').value;
+      const rawClay = document.getElementById('in-clay').value;
+
+      const LL = parseFloat(rawLL);
+      const wn = parseFloat(rawWn);
+      const clay = parseFloat(rawClay);
+
+      if (rawLL === '' || rawWn === '' || rawClay === '' || isNaN(LL) || isNaN(wn) || isNaN(clay)) {
+        showError(
+          'Parameter Karakteristik Tanah Belum Lengkap',
+          'Masukkan nilai angka untuk Batas Cair (LL), Kadar Air Alami (wₙ), dan Fraksi Lempung (%Clay) agar seluruh indeks dapat dihitung.'
+        );
+        return;
+      }
+
+      if (clay <= 0) {
+        showError(
+          'Fraksi Lempung (%Clay) Harus Lebih dari 0%',
+          'Aktivitas lempung (A = PI / %Clay) tidak dapat dihitung apabila persentase butiran lempung bernilai nol atau negatif.'
+        );
+        return;
+      }
+
+      if (LL <= 0 || wn < 0) {
+        showError(
+          'Nilai Batas Cair (LL) atau Kadar Air Alami (wₙ) Tidak Valid',
+          'Secara fisik, Batas Cair (LL) harus lebih besar dari 0% dan Kadar Air Alami (wₙ) tidak boleh bernilai negatif.'
+        );
+        return;
+      }
+
+      // 3. Perhitungan Batas Plastis (PL) dan Indeks Plastisitas (PI)
+      let sumW = 0;
+      for (const h of hasil) {
+        sumW += h.w;
+      }
+      const PL = sumW / currentN;
+
+      if (!(PL < LL)) {
+        showError(
+          'Batas Plastis (PL) Tidak Boleh Melebihi atau Sama dengan Batas Cair (LL)',
+          `Hasil PL sebesar ${PL.toFixed(2)}% lebih besar atau sama dengan LL sebesar ${LL.toFixed(2)}%. Secara ilmiah, tanah memerlukan kadar air lebih tinggi untuk menjadi cair daripada sekadar bersifat plastis, sehingga LL harus lebih besar dari PL.`
+        );
+        return;
+      }
+
+      const PI = LL - PL;
+      if (PI <= 0) {
+        showError(
+          'Indeks Plastisitas (PI) Tidak Valid',
+          'Nilai PI harus bernilai positif (lebih dari 0%) agar Indeks Cair (LI) dan Indeks Konsistensi (CI) dapat dihitung tanpa pembagian dengan nol.'
+        );
+        return;
+      }
+
+      // 4. Perhitungan A, LI, CI, dan verifikasi LI + CI = 1
+      const A = PI / clay;
+      const LI = (wn - PL) / PI;
+      const CI = (LL - wn) / PI;
+      const checkSum = LI + CI;
+      const selisih = Math.abs(checkSum - 1);
+
+      if (selisih >= TOLERANSI) {
+        showError(
+          'Pemeriksaan Konsistensi LI + CI Tidak Sesuai',
+          `Jumlah LI + CI menghasilkan ${checkSum.toFixed(6)} yang menyimpang dari nilai teoritis 1.000000. Periksa kembali angka masukan Anda.`
+        );
+        return;
+      }
+
+      // 5. Semua valid -> Tampilkan hasil
+      hideError();
+
+      const aktInfo = klasifikasiAktivitas(A);
+      const konsInfo = kondisiKonsistensi(LI);
+
+      // Update 6 KPI Cards
+      document.getElementById('kpi-PL').textContent = PL.toFixed(2);
+      document.getElementById('kpi-PI').textContent = PI.toFixed(2);
+      document.getElementById('kpi-A').textContent = A.toFixed(3);
+      document.getElementById('kpi-LI').textContent = LI.toFixed(3);
+      document.getElementById('kpi-CI').textContent = CI.toFixed(3);
+      document.getElementById('kpi-check').textContent = checkSum.toFixed(3);
+
+      const badgeA = document.getElementById('kpi-badge-A');
+      badgeA.textContent = aktInfo.label;
+      badgeA.className = 'inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold ' + aktInfo.badgeClass;
+
+      const badgeLI = document.getElementById('kpi-badge-LI');
+      badgeLI.textContent = konsInfo.label;
+      badgeLI.className = 'inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold ' + konsInfo.badgeClass;
+
+      const ciDesc = document.getElementById('kpi-CI-desc');
+      if (CI > 1) {
+        ciDesc.textContent = 'Kadar air alami di bawah batas plastis';
+      } else if (CI >= 0) {
+        ciDesc.textContent = 'Kadar air alami di zona plastis';
+      } else {
+        ciDesc.textContent = 'Kadar air alami melampaui batas cair';
+      }
+
+      // Update Visualisasi
+      updateVisualizations(PL, LL, wn, A, aktInfo, konsInfo);
+
+      // Update Tabel Rincian Percobaan
+      const tbody = document.getElementById('summaryTableBody');
+      tbody.innerHTML = hasil
+        .map(
+          (h) => `
+          <tr class="hover:bg-earth-cream/60 transition">
+            <td class="py-2.5 px-4 font-sans font-bold text-earth-espresso">Percobaan ${h.idx}</td>
+            <td class="py-2.5 px-3 text-right text-earth-muted">${h.W1.toFixed(2)}</td>
+            <td class="py-2.5 px-3 text-right text-earth-muted">${h.W2.toFixed(2)}</td>
+            <td class="py-2.5 px-3 text-right text-earth-muted">${h.W3.toFixed(2)}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-earth-espresso">${h.Ww.toFixed(2)}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-earth-espresso">${h.Ws.toFixed(2)}</td>
+            <td class="py-2.5 px-4 text-right font-bold text-earth-terra">${h.w.toFixed(2)}%</td>
+          </tr>
+        `
+        )
+        .join('');
+      document.getElementById('summaryTablePL').textContent = PL.toFixed(2) + '%';
+
+      // Update Interpretasi Praktis
+      const interpEl = document.getElementById('interpretationText');
+      interpEl.innerHTML = `
+        Dari ${currentN} percobaan uji batas plastis, diperoleh nilai <strong>Batas Plastis (PL) = ${PL.toFixed(2)}%</strong> dan <strong>Indeks Plastisitas (PI) = ${PI.toFixed(2)}%</strong>.
+        Dengan kadar air alami lapangan sebesar <strong>wₙ = ${wn.toFixed(2)}%</strong>, diperoleh <strong>Indeks Cair (LI) = ${LI.toFixed(3)}</strong> dan <strong>Indeks Konsistensi (CI) = ${CI.toFixed(3)}</strong>
+        (terverifikasi <span class="font-mono font-semibold">LI + CI = ${checkSum.toFixed(3)}</span>).
+        Hal ini menunjukkan tanah berada pada kondisi <strong>${konsInfo.fullLabel}</strong>. ${konsInfo.detail}
+        Sementara itu, nilai <strong>Aktivitas Lempung (A) = ${A.toFixed(3)}</strong> tergolong <strong>${aktInfo.label}</strong>, yang menandakan ${aktInfo.detail}.
+      `;
+
+      if (isExplicitClick) {
+        showToast('Analisis plastisitas & konsistensi berhasil dihitung');
+      }
+    }
+
+    // Inisialisasi saat halaman siap
+    window.addEventListener('DOMContentLoaded', () => {
+      renderTrialInputs();
+      setActivePreset('plastis');
+      calculateAll(false);
+    });
+  </script>
+<a href="../../" style="position:fixed;left:14px;bottom:14px;z-index:99999;font:600 13px system-ui,sans-serif;background:#0E2A4D;border-radius:10px;padding:9px 14px;color:#fff;text-decoration:none;box-shadow:0 6px 18px -6px rgba(14,42,77,.6)">← Katalog</a>
+</body>
+</html>

@@ -1,0 +1,15 @@
+id: lentur-balok-beton
+judul: Evaluasi Awal Kapasitas Lentur Balok Beton Bertulang Tulangan Tunggal (SNI 2847:2019)
+bidang: Struktur
+acuan:
+  - lihat laporan akhir kelompok
+penyusun:
+  - Shahnaz Yuliananda Khairunnisa
+  - Yasmin Nur Zuhria
+kelas: Reguler
+kelompok: 13
+angkatan: 2026/2027 Ganjil
+dosen: Dr. Eng. Ir. Indradi Wijatmiko, ST., M.Eng. (Prac.), IPU., ASEAN Eng.
+status_verifikasi: belum
+riwayat:
+  - 2026-12: dipindah dari Streamlit Cloud akun mahasiswa ke toolkit (berjalan di browser)

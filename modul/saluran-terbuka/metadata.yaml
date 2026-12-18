@@ -1,0 +1,15 @@
+id: saluran-terbuka
+judul: Analisis Hidrolis Saluran Terbuka dengan Variasi Penampang
+bidang: Keairan
+acuan:
+  - lihat laporan akhir kelompok
+penyusun:
+  - Muhammad Aditya Pratama
+  - Muhammad Ahnaf Arsya T.
+kelas: Reguler
+kelompok: 11
+angkatan: 2026/2027 Ganjil
+dosen: Dr. Eng. Ir. Indradi Wijatmiko, ST., M.Eng. (Prac.), IPU., ASEAN Eng.
+status_verifikasi: belum
+riwayat:
+  - 2026-12: dipindah dari Streamlit Cloud akun mahasiswa ke toolkit (berjalan di browser)

@@ -1,0 +1,15 @@
+id: distribusi-hujan
+judul: Penentuan Jenis Distribusi Probabilitas Data Curah Hujan Maksimum Tahunan
+bidang: Keairan
+acuan:
+  - lihat laporan akhir kelompok
+penyusun:
+  - Amiratu Shaadah
+  - Tara Arthasya Zafira
+kelas: Reguler
+kelompok: 7
+angkatan: 2026/2027 Ganjil
+dosen: Dr. Eng. Ir. Indradi Wijatmiko, ST., M.Eng. (Prac.), IPU., ASEAN Eng.
+status_verifikasi: belum
+riwayat:
+  - 2026-12: dipindah dari Streamlit Cloud akun mahasiswa ke toolkit (berjalan di browser)

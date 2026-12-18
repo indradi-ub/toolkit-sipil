@@ -8,7 +8,7 @@
   "penyusun": "Muhammad Malik Ramadhan, Hanifah Mulkiyah Azizah",
   "angkatan": "2026/2027 Ganjil",
   "tautan": "https://perhitungan-srb-alpro.streamlit.app/",
-  "modul": null
+  "modul": "modul/rangka-batang/"
  },
  {
   "id": "reg-02",
@@ -19,7 +19,7 @@
   "penyusun": "Meuthia Rahmadany Nurkamilah, Amelia Dennayla Putri Indrata",
   "angkatan": "2026/2027 Ganjil",
   "tautan": "https://l1nq.com/u2zie2w",
-  "modul": null
+  "modul": "modul/simpang-tak-bersinyal/"
  },
  {
   "id": "reg-03",
@@ -41,7 +41,7 @@
   "penyusun": "M. Bintang Akbar, Maulana Rafi Izzudin",
   "angkatan": "2026/2027 Ganjil",
   "tautan": "https://cutandfill.streamlit.app/",
-  "modul": null
+  "modul": "modul/cut-and-fill-jalan/"
  },
  {
   "id": "reg-05",
@@ -52,7 +52,7 @@
   "penyusun": "Anastasya Ekasiwi Mestoko, Adinda Fairuz Alya",
   "angkatan": "2026/2027 Ganjil",
   "tautan": "https://hujan-banjir-rancangan.streamlit.app/",
-  "modul": null
+  "modul": "modul/hujan-banjir-rencana/"
  },
  {
   "id": "reg-06",
@@ -74,7 +74,7 @@
   "penyusun": "Amiratu Shaadah, Tara Arthasya Zafira",
   "angkatan": "2026/2027 Ganjil",
   "tautan": "https://rainstat-studio.streamlit.app/",
-  "modul": null
+  "modul": "modul/distribusi-hujan/"
  },
  {
   "id": "reg-08",
@@ -85,7 +85,7 @@
   "penyusun": "Ardansyah Raihan Septristano, Christian Aprilyanto",
   "angkatan": "2026/2027 Ganjil",
   "tautan": "https://tugas-algoritma-ardansyah-yanto-fix-qutdarwbfctuxyjrtu3ge7.streamlit.app/",
-  "modul": null
+  "modul": "modul/gradasi-aashto/"
  },
  {
   "id": "reg-09",
@@ -96,7 +96,7 @@
   "penyusun": "Ihfazhillah Yahfazhka, Muhammad Aqso",
   "angkatan": "2026/2027 Ganjil",
   "tautan": "https://geostress-genbvqkrm9a92e8rtbehbe.streamlit.app/",
-  "modul": null
+  "modul": "modul/tegangan-tanah/"
  },
  {
   "id": "reg-10",
@@ -107,7 +107,7 @@
   "penyusun": "Jeshua Christian Putra Pranolo, Satria Wisnu Wicaksana",
   "angkatan": "2026/2027 Ganjil",
   "tautan": "https://program-fixxx-nnvfghkzdgp3d8djvvhm5p.streamlit.app/",
-  "modul": null
+  "modul": "modul/kuat-geser-tanah/"
  },
  {
   "id": "reg-11",
@@ -118,7 +118,7 @@
   "penyusun": "Muhammad Aditya Pratama, Muhammad Ahnaf Arsya T.",
   "angkatan": "2026/2027 Ganjil",
   "tautan": "https://nalisis-hidrolis-tama-ahnaf.streamlit.app/",
-  "modul": null
+  "modul": "modul/saluran-terbuka/"
  },
  {
   "id": "reg-12",
@@ -129,7 +129,7 @@
   "penyusun": "Ahmad Rafly Habibie, M. Zaki Rangga Saputro",
   "angkatan": "2026/2027 Ganjil",
   "tautan": "https://sites.google.com/student.ub.ac.id/soil-plasticity-analyzer/full-page-embed",
-  "modul": null
+  "modul": "modul/plastisitas-tanah/"
  },
  {
   "id": "reg-13",
@@ -140,7 +140,7 @@
   "penyusun": "Shahnaz Yuliananda Khairunnisa, Yasmin Nur Zuhria",
   "angkatan": "2026/2027 Ganjil",
   "tautan": "https://beamstruct-studio.streamlit.app/",
-  "modul": null
+  "modul": "modul/lentur-balok-beton/"
  },
  {
   "id": "reg-14",
@@ -151,7 +151,7 @@
   "penyusun": "Jihan Irma Aulia, Chesilia Nova Sihombing",
   "angkatan": "2026/2027 Ganjil",
   "tautan": "https://pavlovsky-calculator-jihan-chesil.streamlit.app/",
-  "modul": null
+  "modul": "modul/rembesan-pavlovsky/"
  },
  {
   "id": "reg-15",
@@ -162,7 +162,7 @@
   "penyusun": "Muhammad Syaddad Jalali, Ardan Ahnaf Al-Ayubi",
   "angkatan": "2026/2027 Ganjil",
   "tautan": "https://tugas-alpro-wq2pbwla8ibaywg6puwrpw.streamlit.app/",
-  "modul": null
+  "modul": "modul/tegangan-lentur/"
  },
  {
   "id": "reg-16",
@@ -173,7 +173,7 @@
   "penyusun": "Febry Irawan, Riant Syafiq Pratama",
   "angkatan": "2026/2027 Ganjil",
   "tautan": "https://menghitung-curah-hujan-yang-hilang-febry-syafiq.streamlit.app/",
-  "modul": null
+  "modul": "modul/hujan-hilang/"
  },
  {
   "id": "reg-17",
@@ -184,7 +184,7 @@
   "penyusun": "M. Zulfi Fauzan 'Adhim, Fazel Mawla",
   "angkatan": "2026/2027 Ganjil",
   "tautan": "https://4lp2dctbbjfchytbqyawi6.streamlit.app/",
-  "modul": null
+  "modul": "modul/derajat-kejenuhan-perkotaan/"
  },
  {
   "id": "reg-18",
@@ -195,7 +195,7 @@
   "penyusun": "M. Danish Farafisa Ghozali, M. Syahrul Nadli",
   "angkatan": "2026/2027 Ganjil",
   "tautan": "https://wbhj3b95nzkndabcglemv8.streamlit.app/",
-  "modul": null
+  "modul": "modul/debit-ambang/"
  },
  {
   "id": "reg-19",
@@ -206,7 +206,7 @@
   "penyusun": "Muhammad Abiyan Dzaki Nudhar, Salman Al Baihaqi",
   "angkatan": "2026/2027 Ganjil",
   "tautan": "https://q.me-qr.com/ub22ojw8",
-  "modul": null
+  "modul": "modul/hidrolika-saluran-ekonomis/"
  },
  {
   "id": "iup-01",

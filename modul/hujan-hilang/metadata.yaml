@@ -1,0 +1,15 @@
+id: hujan-hilang
+judul: Estimasi Data Curah Hujan yang Hilang (Aritmatika, Rasio Normal, Inverse Square Distance)
+bidang: Keairan
+acuan:
+  - lihat laporan akhir kelompok
+penyusun:
+  - Febry Irawan
+  - Riant Syafiq Pratama
+kelas: Reguler
+kelompok: 16
+angkatan: 2026/2027 Ganjil
+dosen: Dr. Eng. Ir. Indradi Wijatmiko, ST., M.Eng. (Prac.), IPU., ASEAN Eng.
+status_verifikasi: belum
+riwayat:
+  - 2026-12: dipindah dari Streamlit Cloud akun mahasiswa ke toolkit (berjalan di browser)

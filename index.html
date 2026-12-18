@@ -85,7 +85,7 @@ aside{background:linear-gradient(180deg,var(--navy) 0%,#0B2240 100%);color:#DCE6
 .pil-bidang{background:color-mix(in srgb,var(--warna) 13%,#fff);color:color-mix(in srgb,var(--warna) 80%,#000)}
 .pil-kelas{background:var(--navy);color:#fff;font-family:ui-monospace,Consolas,monospace;letter-spacing:.02em}
 .pil-iup{background:#5B21B6}
-.pil-toolkit{background:var(--kuning);color:var(--navy);margin-left:auto}
+.pil-luar{background:#EEF1F5;color:#5D6B80;margin-left:auto}
 .kartu h4{margin:2px 0 0;font-size:1.02rem;font-weight:750;line-height:1.35}
 .orang{display:flex;gap:8px;align-items:flex-start;color:var(--redup);font-size:.85rem;background:var(--latar);border-radius:10px;padding:9px 11px}
 .orang svg{width:16px;height:16px;margin-top:2px}
@@ -212,7 +212,7 @@ function kartu(d){
     <div class="kartu-atas">
       <span class="pil pil-bidang">${ikon(v.ikon).replace('class="i"','class="i" style="width:13px;height:13px"')}${d.bidang}</span>
       <span class="pil pil-kelas ${d.kelas === "IUP" ? "pil-iup" : ""}">${kode}</span>
-      ${d.modul ? `<span class="pil pil-toolkit">${ikon("i-zap").replace('class="i"','class="i" style="width:12px;height:12px"')}Versi toolkit</span>` : ""}
+      ${d.modul ? "" : `<span class="pil pil-luar">Tautan eksternal</span>`}
     </div>
     <h4>${esc(d.judul)}</h4>
     <div class="orang">${ikon("i-users")}<span>${esc(d.penyusun)}<br>${d.kelas === "IUP" ? "Kelas IUP" : "Kelas Reguler"}, ${esc(d.angkatan)}</span></div>

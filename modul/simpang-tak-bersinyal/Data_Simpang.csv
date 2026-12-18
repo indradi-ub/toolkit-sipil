@@ -1,0 +1,13 @@
+﻿Nama Parameter Lengkap;Nilai;Satuan
+arus kendaraan total;2034,60;SMP/jam
+arus kendaraan mayor;1627,68;SMP/jam
+arus kendaraan minor;406,92;SMP/jam
+kapasitas dasar;2700;SMP/jam
+faktor koreksi lebar pendekat rata-rata;1,30;-
+faktor koreksi median jalan mayor;1,00;-
+faktor koreksi ukuran kota;0,88;-
+faktor koreksi hambatan samping;0,92;-
+faktor koreksi rasio arus belok kiri;1,31;-
+faktor koreksi rasio arus belok kanan;0,92;-
+faktor koreksi rasio arus jalan minor;1,00;-
+rasio arus belok total;0,47;-
